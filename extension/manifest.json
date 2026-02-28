@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "WatchDog",
+  "version": "1.0",
+  "description": "Auto-pause Netflix when you look away",
+  "content_scripts": [
+    {
+      "matches": ["https://www.netflix.com/*"],
+      "js": ["content.js"]
+    }
+  ]
+}
