@@ -1,13 +1,14 @@
 const trackerBadge = document.getElementById("tracker-badge");
 const armedBadge   = document.getElementById("armed-badge");
+const videoBadge   = document.getElementById("video-badge");
 const toggleBtn    = document.getElementById("toggle-btn");
 const notNetflix   = document.getElementById("not-netflix-msg");
 
 let isNetflixTab = false;
-let currentState = { connected: false, armed: false };
+let currentState = { connected: false, armed: false, videoState: "idle" };
 
-function renderState({ connected, armed }) {
-  currentState = { connected, armed };
+function renderState({ connected, armed, videoState }) {
+  currentState = { connected, armed, videoState: videoState || "idle" };
 
   // Tracker badge
   if (connected) {
@@ -25,6 +26,18 @@ function renderState({ connected, armed }) {
   } else {
     armedBadge.textContent = "Off";
     armedBadge.className = "badge grey";
+  }
+
+  // Video state badge
+  if (currentState.videoState === "playing") {
+    videoBadge.textContent = "Playing";
+    videoBadge.className = "badge green";
+  } else if (currentState.videoState === "paused") {
+    videoBadge.textContent = "Paused";
+    videoBadge.className = "badge red";
+  } else {
+    videoBadge.textContent = "Idle";
+    videoBadge.className = "badge grey";
   }
 
   // Toggle button
@@ -65,8 +78,8 @@ function pollState() {
 chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
   const url = tabs[0]?.url || "";
   isNetflixTab = url.includes("netflix.com");
+  document.getElementById("status-rows").style.display = isNetflixTab ? "block" : "none";
   notNetflix.style.display = isNetflixTab ? "none" : "block";
-  toggleBtn.style.display  = isNetflixTab ? "block" : "none";
   pollState();
 });
 

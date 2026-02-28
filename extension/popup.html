@@ -76,17 +76,24 @@
     <h1>WatchDog</h1>
   </div>
 
-  <div class="row">
-    <span>Tracker</span>
-    <span class="badge grey" id="tracker-badge">Disconnected</span>
-  </div>
+  <div id="status-rows">
+    <div class="row">
+      <span>Tracker</span>
+      <span class="badge grey" id="tracker-badge">Disconnected</span>
+    </div>
 
-  <div class="row">
-    <span>Tracking</span>
-    <span class="badge grey" id="armed-badge">Off</span>
-  </div>
+    <div class="row">
+      <span>Tracking</span>
+      <span class="badge grey" id="armed-badge">Off</span>
+    </div>
 
-  <button id="toggle-btn" class="disabled">Arm</button>
+    <div class="row">
+      <span>Video</span>
+      <span class="badge grey" id="video-badge">Idle</span>
+    </div>
+
+    <button id="toggle-btn" class="disabled">Arm</button>
+  </div>
   <p class="not-netflix" id="not-netflix-msg" style="display:none">
     Open Netflix to use WatchDog
   </p>

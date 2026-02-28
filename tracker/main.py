@@ -61,11 +61,16 @@ async def main():
     tracking_task = asyncio.ensure_future(tracking_loop())
     try:
         await asyncio.gather(server_task, tracking_task)
-    except KeyboardInterrupt:
-        logger.info("Shutting down.")
+    except (KeyboardInterrupt, asyncio.CancelledError):
+        pass
+    finally:
         server_task.cancel()
         tracking_task.cancel()
+        logger.info("Shutting down.")
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        pass

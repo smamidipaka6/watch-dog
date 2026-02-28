@@ -65,6 +65,9 @@ async def _handler(websocket) -> None:
     finally:
         _clients.discard(websocket)
         logger.info("Extension disconnected. Total clients: %d", len(_clients))
+        if not _clients and gaze.is_armed():
+            gaze.disarm()
+            logger.info("All clients disconnected. Auto-disarmed.")
 
 
 async def run_server() -> None:

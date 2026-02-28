@@ -6,12 +6,13 @@ const BUTTON_ID = "watchdog-btn";
 let ws = null;
 let armed = false;
 let backoffDelay = BACKOFF_INITIAL;
+let videoState = "idle"; // "idle" | "playing" | "paused"
 
 // --- State sync ---
 
 function syncState() {
   const connected = ws && ws.readyState === WebSocket.OPEN;
-  chrome.storage.local.set({ watchdog: { connected, armed } });
+  chrome.storage.local.set({ watchdog: { connected, armed, videoState } });
   updateButton();
 }
 
@@ -31,9 +32,13 @@ function connect() {
     if (msg === "pause") {
       const video = document.querySelector("video");
       if (video) video.pause();
+      videoState = "paused";
+      syncState();
     } else if (msg === "play") {
       const video = document.querySelector("video");
       if (video) video.play();
+      videoState = "playing";
+      syncState();
     } else if (msg === "armed") {
       armed = true;
       syncState();
@@ -46,6 +51,7 @@ function connect() {
   ws.onclose = () => {
     console.log(`[WatchDog] Disconnected. Reconnecting in ${backoffDelay}ms...`);
     armed = false;
+    videoState = "idle";
     syncState();
     setTimeout(() => {
       backoffDelay = Math.min(backoffDelay * 2, BACKOFF_MAX);
