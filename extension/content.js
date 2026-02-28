@@ -7,6 +7,14 @@ let ws = null;
 let armed = false;
 let backoffDelay = BACKOFF_INITIAL;
 
+// --- State sync ---
+
+function syncState() {
+  const connected = ws && ws.readyState === WebSocket.OPEN;
+  chrome.storage.local.set({ watchdog: { connected, armed } });
+  updateButton();
+}
+
 // --- WebSocket ---
 
 function connect() {
@@ -15,7 +23,7 @@ function connect() {
   ws.onopen = () => {
     console.log("[WatchDog] Connected to tracker.");
     backoffDelay = BACKOFF_INITIAL;
-    updateButton();
+    syncState();
   };
 
   ws.onmessage = ({ data }) => {
@@ -28,17 +36,17 @@ function connect() {
       if (video) video.play();
     } else if (msg === "armed") {
       armed = true;
-      updateButton();
+      syncState();
     } else if (msg === "disarmed") {
       armed = false;
-      updateButton();
+      syncState();
     }
   };
 
   ws.onclose = () => {
     console.log(`[WatchDog] Disconnected. Reconnecting in ${backoffDelay}ms...`);
     armed = false;
-    updateButton();
+    syncState();
     setTimeout(() => {
       backoffDelay = Math.min(backoffDelay * 2, BACKOFF_MAX);
       connect();
@@ -47,6 +55,18 @@ function connect() {
 
   ws.onerror = () => ws.close();
 }
+
+// --- Message listener (from popup) ---
+
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg.type === "getState") {
+    sendResponse({ connected: ws && ws.readyState === WebSocket.OPEN, armed });
+  } else if (msg.type === "arm") {
+    send("arm");
+  } else if (msg.type === "disarm") {
+    send("disarm");
+  }
+});
 
 function send(msg) {
   if (ws && ws.readyState === WebSocket.OPEN) {
@@ -114,7 +134,7 @@ function updateButton() {
 function ensureButton() {
   if (!document.getElementById(BUTTON_ID) && document.body) {
     createButton();
-    updateButton();
+    syncState();
   }
 }
 

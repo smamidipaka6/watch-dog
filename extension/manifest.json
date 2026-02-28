@@ -3,6 +3,11 @@
   "name": "WatchDog",
   "version": "1.0",
   "description": "Auto-pause Netflix when you look away",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "WatchDog"
+  },
+  "permissions": ["storage", "tabs"],
   "content_scripts": [
     {
       "matches": ["https://www.netflix.com/*"],
